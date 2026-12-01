@@ -195,6 +195,57 @@ music, or discussing musical taste.
 
 ---
 
+## playlists
+
+```bash
+./music-garden playlists            # create/update playlists, count Shazams, save
+./music-garden playlists --dry-run  # print what would change; saves nothing
+```
+
+Keeps one public Spotify playlist per **finished** ISO week (UTC) of plays and
+records them in `data/playlists.json` (beside `data/plays/`, or
+`MUSIC_PLAYLISTS_PATH`).
+
+- Each playlist holds every track played that week, once, most played first;
+  ties go to the track first played earliest. Name: `Benstraw's Week of Nov 16, 2026`.
+- A week that already has a playlist is skipped, unless its track count has
+  changed (plays arrived late): then its items are replaced. Running it twice
+  changes nothing.
+- The week in progress never gets a playlist.
+- It also reads the Shazam playlist (`MUSIC_SHAZAM_PLAYLIST_ID`, default
+  `0MhebOaHBnLgtXQJnAk2Yz`) and stores, per week, how many songs were added to
+  it (`shazam_added`). Shazam songs are not added to the weekly playlists.
+- It also writes the Shazam playlist's full track list to `data/shazam.json`
+  (beside `playlists.json`), most recently added first. Each track has
+  `added_at`, `id`, `name`, `url`, `artists` (`id`, `name`), `album` and
+  `images` (album art, Spotify's 640/300/64 sizes). benstrawbridge.com uses
+  it for the Shazam section on `/listening/` and the full Shazam page.
+- The file is saved even after an error, so a playlist that was created is
+  never created again.
+
+```json
+{
+  "shazam": { "id": "0MhebOaHBnLgtXQJnAk2Yz", "url": "https://open.spotify.com/playlist/0MhebOaHBnLgtXQJnAk2Yz" },
+  "weeks": {
+    "2026-W47": { "id": "…", "url": "https://open.spotify.com/playlist/…", "name": "Benstraw's Week of Nov 16, 2026",
+                  "tracks": 187, "shazam_added": 3, "created_at": "2026-12-01T01:02:03Z" }
+  }
+}
+```
+
+Uses the Web API paths in force since Spotify's February 2026 Development Mode
+changes: `POST /me/playlists`, `PUT`/`POST /playlists/{id}/items` (100 per
+request) and `GET /playlists/{id}/items`. Needs the `playlist-read-private`,
+`playlist-modify-public` and `playlist-modify-private` scopes, which `auth`
+requests; a token made before 2026-12 lacks them, so re-run `auth`.
+
+benstrawbridge.com copies `data/playlists.json` on its Monday sync to build
+`/listening/playlists/` and the "Listen on Spotify" button on each weekly page.
+
+**Requires:** `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, tokens with the scopes above.
+
+---
+
 ## genre-backfill
 
 ```bash

@@ -16,6 +16,7 @@ import (
 	"github.com/benstraw/music-garden/internal/fetch"
 	"github.com/benstraw/music-garden/internal/genres"
 	"github.com/benstraw/music-garden/internal/models"
+	"github.com/benstraw/music-garden/internal/playlists"
 	"github.com/benstraw/music-garden/internal/plays"
 	"github.com/benstraw/music-garden/internal/render"
 )
@@ -65,6 +66,8 @@ func main() {
 		runDaily(args, paths)
 	case "catch-up":
 		runCatchUp(args, paths)
+	case "playlists":
+		runPlaylists(args, paths)
 	case "persona":
 		runPersona(paths)
 	case "genre-backfill":
@@ -96,6 +99,7 @@ Usage:
   music-garden weekly [--date YYYY-MM-DD]     Generate weekly note for date's ISO week (default: current)
   music-garden daily [--date YYYY-MM-DD]      Generate daily note for date (default: today)
   music-garden catch-up [--weeks N]           Generate missing weekly + daily notes (default: 8 weeks back)
+  music-garden playlists [--dry-run]          Make a Spotify playlist for each finished week; count Shazams
   music-garden persona                        Regenerate Music Taste context pack
   music-garden genre-backfill                 Fetch genres for all artists in plays.json
   music-garden image-backfill                 Fetch images for all artists in genres.json that have none
@@ -1036,4 +1040,96 @@ func launchdJobStatus(label string) (string, error) {
 		return "not loaded", nil
 	}
 	return "loaded", nil
+}
+
+// playlistsPath is data/playlists.json beside the plays directory, or
+// MUSIC_PLAYLISTS_PATH when set.
+func playlistsPath(paths runtimePaths) string {
+	if p := strings.TrimSpace(os.Getenv("MUSIC_PLAYLISTS_PATH")); p != "" {
+		return p
+	}
+	return filepath.Join(filepath.Dir(paths.playsDir), "playlists.json")
+}
+
+func runPlaylists(args []string, paths runtimePaths) {
+	fs := flag.NewFlagSet("playlists", flag.ExitOnError)
+	dryRun := fs.Bool("dry-run", false, "print what would change without calling Spotify's write endpoints or saving")
+	_ = fs.Parse(args)
+
+	c, err := getClient(paths)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	out := playlistsPath(paths)
+	f, err := playlists.Load(out)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "load playlists:", err)
+		os.Exit(1)
+	}
+	shazamID := strings.TrimSpace(os.Getenv("MUSIC_SHAZAM_PLAYLIST_ID"))
+	if shazamID == "" {
+		shazamID = playlists.DefaultShazamPlaylistID
+	}
+	shazam, syncErr := playlists.Sync(playlists.SpotifyAPI{C: c}, f, playlists.Options{
+		PlaysDir:         paths.playsDir,
+		ShazamPlaylistID: shazamID,
+		Now:              time.Now(),
+		DryRun:           *dryRun,
+		Log:              func(format string, a ...any) { fmt.Printf(format, a...) },
+	})
+	if *dryRun {
+		if syncErr != nil {
+			fmt.Fprintln(os.Stderr, "playlists:", syncErr)
+			os.Exit(1)
+		}
+		var keys []string
+		for k, w := range f.Weeks {
+			if w.ShazamAdded > 0 {
+				keys = append(keys, k)
+			}
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			fmt.Printf("%s: %d new on the Shazam playlist\n", k, f.Weeks[k].ShazamAdded)
+		}
+		if shazam != nil {
+			fmt.Printf("Shazam playlist: %d tracks, newest %q added %s\n", len(shazam.Tracks), firstName(shazam), firstAdded(shazam))
+		}
+		fmt.Println("Dry run: nothing saved.")
+		return
+	}
+	// Save even after an error, so playlists already made are recorded and
+	// never created twice.
+	if err := playlists.Save(out, f); err != nil {
+		fmt.Fprintln(os.Stderr, "save playlists:", err)
+		os.Exit(1)
+	}
+	if shazam != nil {
+		shazamPath := filepath.Join(filepath.Dir(out), "shazam.json")
+		if err := playlists.SaveShazam(shazamPath, shazam); err != nil {
+			fmt.Fprintln(os.Stderr, "save shazam:", err)
+			os.Exit(1)
+		}
+		fmt.Printf("Saved %s (%d tracks).\n", shazamPath, len(shazam.Tracks))
+	}
+	if syncErr != nil {
+		fmt.Fprintln(os.Stderr, "playlists:", syncErr)
+		os.Exit(1)
+	}
+	fmt.Printf("Saved %s (%d weeks).\n", out, len(f.Weeks))
+}
+
+func firstName(s *playlists.ShazamFile) string {
+	if len(s.Tracks) == 0 {
+		return ""
+	}
+	return s.Tracks[0].Name
+}
+
+func firstAdded(s *playlists.ShazamFile) string {
+	if len(s.Tracks) == 0 {
+		return ""
+	}
+	return s.Tracks[0].AddedAt
 }

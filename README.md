@@ -63,6 +63,7 @@ auto-refresh — you should only need to do this once.
 ./music-garden catch-up --weeks 8                        # backfill missing notes
 ./music-garden persona                                   # regenerate Music Taste context pack
 ./music-garden genre-backfill                            # fill genres.json from historical plays
+./music-garden playlists                                 # one Spotify playlist per finished week
 ./music-garden image-backfill                            # fetch artist images for cached artists missing them
 ./music-garden setlist "Jason Isbell"                    # look up today's setlist
 ./music-garden setlist "Jason Isbell" --date 2026-02-21  # specific date
@@ -170,8 +171,10 @@ and `SPOTIFY_REDIRECT_URI`.
 
 ## Cloud Collection (GitHub Actions)
 
-A workflow in `.github/workflows/collect.yml` runs `collect` 5×/day on GitHub's
-servers, so collection keeps working even when the Mac is off.
+A workflow in `.github/workflows/collect.yml` runs `collect` 6×/day on GitHub's
+servers, so collection keeps working even when the Mac is off. After each
+collect it runs `playlists`, which keeps one public Spotify playlist per
+finished week and counts that week's Shazams ([docs/commands.md](docs/commands.md#playlists)).
 
 ### Setup
 
@@ -185,13 +188,15 @@ servers, so collection keeps working even when the Mac is off.
    | `SPOTIFY_CLIENT_SECRET` | from your `.env` |
    | `SPOTIFY_TOKENS_JSON` | `base64 < tokens.json` (copy the output) |
 
-3. The workflow commits `data/plays/` (sharded weekly files) and `data/genres.json` directly to `main` after each run.
+3. The workflow commits `data/plays/` (sharded weekly files), `data/genres.json`, `data/playlists.json` and `data/shazam.json` directly to `main` after each run.
 
 ### How it works
 
 - On the first run, `tokens.json` is decoded from the `SPOTIFY_TOKENS_JSON` secret.
 - Subsequent runs restore `tokens.json` from the GitHub Actions cache (the token refreshes automatically).
 - If the Spotify refresh token expires (rare), re-run `./music-garden auth` locally and update the `SPOTIFY_TOKENS_JSON` secret with a fresh `base64 < tokens.json`.
+- **When `auth` asks for new scopes** (as it did for playlists in 2026-12), re-run `auth`, update `SPOTIFY_TOKENS_JSON`, and bump the token cache key prefix in `collect.yml` (now `spotify-tokens-v2-`). Otherwise the cached old token keeps winning over the new secret.
+- The `playlists` step is `continue-on-error`: if it fails, plays are still collected and the run shows a warning.
 
 > **TODO — plays sync strategy.**
 > Cloud collect commits `data/plays/` to the repo; local launchd writes to

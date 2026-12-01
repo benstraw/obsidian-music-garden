@@ -20,7 +20,7 @@ import (
 const (
 	authURL  = "https://accounts.spotify.com/authorize"
 	tokenURL = "https://accounts.spotify.com/api/token"
-	scopes   = "user-read-recently-played user-top-read"
+	scopes   = "user-read-recently-played user-top-read playlist-read-private playlist-modify-public playlist-modify-private"
 )
 
 const successPage = `<!DOCTYPE html>
@@ -356,11 +356,22 @@ func RefreshIfNeeded(tokensPath string) (string, error) {
 		return "", fmt.Errorf("token refresh failed: %w", err)
 	}
 
+	refreshed = KeepRefreshToken(tokens, refreshed)
 	if err := SaveTokens(tokensPath, refreshed); err != nil {
 		return "", fmt.Errorf("failed to save refreshed tokens: %w", err)
 	}
 
 	return refreshed.AccessToken, nil
+}
+
+// KeepRefreshToken carries the old refresh token over when Spotify's refresh
+// response doesn't include a new one (it usually doesn't). Saving the empty
+// value would make the next refresh fail.
+func KeepRefreshToken(old, refreshed TokenResponse) TokenResponse {
+	if refreshed.RefreshToken == "" {
+		refreshed.RefreshToken = old.RefreshToken
+	}
+	return refreshed
 }
 
 // refreshTokens exchanges a refresh token for a new token set.

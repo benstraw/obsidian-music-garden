@@ -9,10 +9,11 @@ stage is a separate package with no circular dependencies.
 main.go                         CLI entry, runtime path resolution, subcommand dispatch
 internal/
   auth/auth.go                  OAuth2 flow, token save/load/refresh
-  client/client.go              Authenticated HTTP GET, 429 retry/backoff
+  client/client.go              Authenticated HTTP GET and JSON Send, 429 retry/backoff
   fetch/fetch.go                Spotify + setlist.fm API calls → model structs
   models/models.go              Play, TopTrack, TopArtist, Setlist, SetlistSet structs
   plays/plays.go                plays load/save/merge/dedup + sharded storage
+  playlists/                    weekly Spotify playlists + Shazam counts → data/playlists.json
   render/render.go              Weekly note, artist stubs, persona rendering
 templates/
   persona.md.tmpl               Go template for Music Taste context pack
@@ -21,6 +22,8 @@ data/
   plays/                        Sharded play history — YYYY/YYYY-WNN.json (git-committed via Actions)
   plays.json.bak                Legacy file renamed on first post-upgrade collect (can be deleted)
   genres.json                   Artist metadata cache (genres + Spotify images)
+  playlists.json                Weekly playlist ids/urls + Shazam counts (git-committed via Actions)
+  shazam.json                   Shazam playlist tracks with added_at, newest first (git-committed via Actions)
 ```
 
 ## Data Flow
@@ -146,6 +149,23 @@ main.runSetlist(args)
 ```
 
 No vault writes. No Spotify auth required.
+
+### `playlists` command
+
+```
+main.runPlaylists(args)
+  │
+  ├─ playlists.Load(data/playlists.json)
+  └─ playlists.Sync(SpotifyAPI, file, opts)
+       ├─ FinishedWeeks(playsDir, now)          shards before the current ISO week
+       ├─ per week: OrderedTrackURIs(plays)     most played first
+       │    Decide(record, count) → create | replace | skip
+       │    create:  POST /me/playlists (public)
+       │    items:   PUT  /playlists/{id}/items (first 100), POST for the rest
+       └─ GET /playlists/{shazam}/items         added_at → shazam_added per week
+  → playlists.Save (always, even after an error)
+  → playlists.SaveShazam(data/shazam.json)   every Shazam track, newest first
+```
 
 ## Play Data Storage
 
