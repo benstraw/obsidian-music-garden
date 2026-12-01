@@ -1083,6 +1083,16 @@ func runPlaylists(args []string, paths runtimePaths) {
 			fmt.Fprintln(os.Stderr, "playlists:", syncErr)
 			os.Exit(1)
 		}
+		var keys []string
+		for k, w := range f.Weeks {
+			if w.ShazamAdded > 0 {
+				keys = append(keys, k)
+			}
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			fmt.Printf("%s: %d new on the Shazam playlist\n", k, f.Weeks[k].ShazamAdded)
+		}
 		fmt.Println("Dry run: nothing saved.")
 		return
 	}
