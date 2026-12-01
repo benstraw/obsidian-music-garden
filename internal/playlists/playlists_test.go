@@ -1,0 +1,191 @@
+package playlists
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/benstraw/music-garden/internal/models"
+)
+
+func TestOrderedTrackURIs_mostPlayedFirstThenEarliest(t *testing.T) {
+	ps := []models.Play{
+		{TrackID: "b", PlayedAt: "2026-11-17T10:00:00Z"},
+		{TrackID: "a", PlayedAt: "2026-11-18T10:00:00Z"},
+		{TrackID: "a", PlayedAt: "2026-11-19T10:00:00Z"},
+		{TrackID: "c", PlayedAt: "2026-11-16T10:00:00Z"},
+		{TrackID: "", PlayedAt: "2026-11-16T09:00:00Z"},
+	}
+	got := OrderedTrackURIs(ps)
+	want := []string{"spotify:track:a", "spotify:track:c", "spotify:track:b"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
+func TestWeekStart(t *testing.T) {
+	cases := map[string]string{
+		"2026-W47": "2026-11-16",
+		"2026-W01": "2025-12-29",
+		"2027-W01": "2027-01-04",
+		"2026-W53": "2026-12-28",
+	}
+	for key, want := range cases {
+		got, err := WeekStart(key)
+		if err != nil {
+			t.Fatalf("%s: %v", key, err)
+		}
+		if got.Format("2006-01-02") != want {
+			t.Errorf("%s: got %s, want %s", key, got.Format("2006-01-02"), want)
+		}
+	}
+	if _, err := WeekStart("2026-47"); err == nil {
+		t.Error("expected error for bad key")
+	}
+}
+
+func TestNameAndDescription(t *testing.T) {
+	name, desc, err := NameAndDescription("2026-W47")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if name != "Benstraw's Week of Nov 16, 2026" {
+		t.Errorf("name = %q", name)
+	}
+	want := "Every song I played on Spotify Nov 16–22, 2026, most played first. benstrawbridge.com/listening/weekly/2026-W47/"
+	if desc != want {
+		t.Errorf("desc = %q", desc)
+	}
+	_, desc, _ = NameAndDescription("2026-W53")
+	if want := "Every song I played on Spotify Dec 28, 2026–Jan 3, 2027, most played first. benstrawbridge.com/listening/weekly/2026-W53/"; desc != want {
+		t.Errorf("year-spanning desc = %q", desc)
+	}
+}
+
+func TestDecide(t *testing.T) {
+	if Decide(nil, 10) != Create {
+		t.Error("no record should create")
+	}
+	if Decide(&Week{ShazamAdded: 2}, 10) != Create {
+		t.Error("Shazam-only record should create")
+	}
+	if Decide(&Week{ID: "x", Tracks: 10}, 10) != Skip {
+		t.Error("same count should skip")
+	}
+	if Decide(&Week{ID: "x", Tracks: 9}, 10) != Replace {
+		t.Error("different count should replace")
+	}
+	if Decide(nil, 0) != Skip {
+		t.Error("no tracks should skip")
+	}
+}
+
+func TestCountByWeek(t *testing.T) {
+	got := CountByWeek([]time.Time{
+		time.Date(2026, 11, 16, 0, 0, 0, 0, time.UTC),
+		time.Date(2026, 11, 22, 23, 59, 0, 0, time.UTC),
+		time.Date(2026, 11, 23, 0, 0, 1, 0, time.UTC),
+	})
+	want := map[string]int{"2026-W47": 2, "2026-W48": 1}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
+type fakeAPI struct {
+	created  int
+	replaced map[string][]string
+	added    map[string][]string
+	shazam   []time.Time
+}
+
+func (f *fakeAPI) CreatePlaylist(name, desc string) (Ref, error) {
+	f.created++
+	id := fmt.Sprintf("pl%d", f.created)
+	return Ref{ID: id, URL: "https://open.spotify.com/playlist/" + id}, nil
+}
+func (f *fakeAPI) ReplaceItems(id string, uris []string) error {
+	f.replaced[id] = append([]string{}, uris...)
+	return nil
+}
+func (f *fakeAPI) AddItems(id string, uris []string) error {
+	f.added[id] = append(f.added[id], uris...)
+	return nil
+}
+func (f *fakeAPI) PlaylistAddedAt(string) ([]time.Time, error) { return f.shazam, nil }
+
+func writeShard(t *testing.T, dir, key string, ps []models.Play) {
+	t.Helper()
+	p := filepath.Join(dir, key[:4], key+".json")
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	data, _ := json.Marshal(ps)
+	if err := os.WriteFile(p, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestSync_createsFinishedWeeksOnceAndBatches(t *testing.T) {
+	dir := t.TempDir()
+	var big []models.Play
+	for i := 0; i < 150; i++ {
+		big = append(big, models.Play{TrackID: fmt.Sprintf("t%03d", i), PlayedAt: fmt.Sprintf("2026-11-17T10:%02d:%02dZ", i/60, i%60)})
+	}
+	writeShard(t, dir, "2026-W47", big)
+	writeShard(t, dir, "2026-W48", []models.Play{{TrackID: "now", PlayedAt: "2026-11-24T10:00:00Z"}})
+
+	api := &fakeAPI{replaced: map[string][]string{}, added: map[string][]string{},
+		shazam: []time.Time{time.Date(2026, 11, 18, 0, 0, 0, 0, time.UTC), time.Date(2026, 11, 10, 0, 0, 0, 0, time.UTC)}}
+	f := &File{Weeks: map[string]*Week{}}
+	now := time.Date(2026, 11, 25, 0, 0, 0, 0, time.UTC) // in W48, so W48 is not finished
+	opt := Options{PlaysDir: dir, ShazamPlaylistID: "shz", Now: now}
+
+	if err := Sync(api, f, opt); err != nil {
+		t.Fatal(err)
+	}
+	if api.created != 1 {
+		t.Fatalf("created %d playlists, want 1", api.created)
+	}
+	w := f.Weeks["2026-W47"]
+	if w == nil || w.ID != "pl1" || w.Tracks != 150 || w.ShazamAdded != 1 {
+		t.Fatalf("W47 record = %+v", w)
+	}
+	if len(api.replaced["pl1"]) != 100 || len(api.added["pl1"]) != 50 {
+		t.Errorf("batches: replaced %d, added %d", len(api.replaced["pl1"]), len(api.added["pl1"]))
+	}
+	if _, ok := f.Weeks["2026-W48"]; ok {
+		t.Error("week in progress should not get a record")
+	}
+	if f.Weeks["2026-W46"] == nil || f.Weeks["2026-W46"].ShazamAdded != 1 || f.Weeks["2026-W46"].ID != "" {
+		t.Errorf("Shazam-only week = %+v", f.Weeks["2026-W46"])
+	}
+
+	// Second run changes nothing.
+	if err := Sync(api, f, opt); err != nil {
+		t.Fatal(err)
+	}
+	if api.created != 1 {
+		t.Errorf("second run created more playlists: %d", api.created)
+	}
+}
+
+func TestLoadSaveRoundTrip(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "data", "playlists.json")
+	f, err := Load(p)
+	if err != nil || len(f.Weeks) != 0 {
+		t.Fatalf("missing file: %v %+v", err, f)
+	}
+	f.Weeks["2026-W47"] = &Week{ID: "x", URL: "u", Tracks: 3, ShazamAdded: 1}
+	if err := Save(p, f); err != nil {
+		t.Fatal(err)
+	}
+	g, err := Load(p)
+	if err != nil || g.Weeks["2026-W47"].Tracks != 3 {
+		t.Fatalf("round trip: %v %+v", err, g)
+	}
+}

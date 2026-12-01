@@ -2,7 +2,9 @@ name: Collect Spotify
 
 on:
   schedule:
-    # 5x/day at 7, 11, 15, 19, 23 CST (UTC-6) → 13, 17, 21, 01, 05 UTC
+    # 6x/day at 01, 05, 09, 13, 17, 21 UTC (5pm, 9pm, 1am, 5am, 9am, 1pm Pacific).
+    # The 01:00 and 05:00 UTC Monday runs close out the ISO week before
+    # benstrawbridge.com's sync copies the data at 06:00 UTC.
     - cron: '0 13,17,21,1,5,9 * * *'
   workflow_dispatch:
 
@@ -23,13 +25,16 @@ jobs:
       - name: Build
         run: go build -o music-garden .
 
+      # The v2 prefix holds tokens with the playlist scopes. Bump it whenever
+      # SPOTIFY_TOKENS_JSON is replaced with a token that has new scopes;
+      # otherwise the cached old token keeps winning over the secret.
       - name: Restore tokens from cache
         id: cache-tokens
         uses: actions/cache/restore@v4
         with:
           path: tokens.json
-          key: spotify-tokens-
-          restore-keys: spotify-tokens-
+          key: spotify-tokens-v2-
+          restore-keys: spotify-tokens-v2-
 
       - name: Bootstrap tokens from secret
         if: steps.cache-tokens.outputs.cache-hit != 'true'
@@ -43,15 +48,30 @@ jobs:
           SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
           SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
 
+      # One public playlist per finished week, plus Shazam counts, in
+      # data/playlists.json. Never blocks collection.
+      - name: Weekly playlists
+        id: playlists
+        continue-on-error: true
+        run: ./music-garden playlists
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+
       - name: Save tokens to cache
         uses: actions/cache/save@v4
         with:
           path: tokens.json
-          key: spotify-tokens-${{ github.run_id }}
+          key: spotify-tokens-v2-${{ github.run_id }}
 
       - name: Commit plays data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/plays/ data/genres.json
+          if [ -f data/playlists.json ]; then git add data/playlists.json; fi
           git diff --cached --quiet && echo "No changes to commit" || (git commit -m "collect: update plays data" && git push)
+
+      - name: Warn if playlists failed
+        if: ${{ steps.playlists.outcome == 'failure' }}
+        run: echo "::warning title=Playlists not updated::music-garden playlists failed; plays were still collected. Check the token's scopes (see README)."

@@ -20,7 +20,7 @@ import (
 const (
 	authURL  = "https://accounts.spotify.com/authorize"
 	tokenURL = "https://accounts.spotify.com/api/token"
-	scopes   = "user-read-recently-played user-top-read"
+	scopes   = "user-read-recently-played user-top-read playlist-read-private playlist-modify-public playlist-modify-private"
 )
 
 const successPage = `<!DOCTYPE html>

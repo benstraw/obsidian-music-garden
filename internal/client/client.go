@@ -1,6 +1,7 @@
 package client
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -82,4 +83,47 @@ func (c *Client) doGet(path string, params url.Values) ([]byte, int, error) {
 	}
 
 	return body, resp.StatusCode, nil
+}
+
+// Send performs a request with a JSON body (POST, PUT, DELETE) to the Spotify API.
+// body may be nil. It retries on HTTP 429 with exponential backoff (1s, 2s, 4s).
+func (c *Client) Send(method, path string, body []byte) ([]byte, error) {
+	backoff := time.Second
+	for attempt := 0; attempt <= 3; attempt++ {
+		var reader io.Reader
+		if body != nil {
+			reader = bytes.NewReader(body)
+		}
+		req, err := http.NewRequest(method, c.baseURL+path, reader)
+		if err != nil {
+			return nil, fmt.Errorf("failed to build request: %w", err)
+		}
+		req.Header.Set("Authorization", "Bearer "+c.accessToken)
+		req.Header.Set("Accept", "application/json")
+		if body != nil {
+			req.Header.Set("Content-Type", "application/json")
+		}
+		resp, err := c.httpClient.Do(req)
+		if err != nil {
+			return nil, fmt.Errorf("request failed: %w", err)
+		}
+		respBody, err := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if err != nil {
+			return nil, fmt.Errorf("failed to read response body: %w", err)
+		}
+		if resp.StatusCode == http.StatusTooManyRequests {
+			time.Sleep(backoff)
+			backoff *= 2
+			continue
+		}
+		if resp.StatusCode == http.StatusNotFound {
+			return nil, ErrNotFound
+		}
+		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+			return nil, fmt.Errorf("Spotify API returned %d for %s %s: %s", resp.StatusCode, method, path, bytes.TrimSpace(respBody))
+		}
+		return respBody, nil
+	}
+	return nil, fmt.Errorf("Spotify API rate limit exceeded for %s %s after retries", method, path)
 }
