@@ -188,7 +188,7 @@ finished week and counts that week's Shazams ([docs/commands.md](docs/commands.m
    | `SPOTIFY_CLIENT_SECRET` | from your `.env` |
    | `SPOTIFY_TOKENS_JSON` | `base64 < tokens.json` (copy the output) |
 
-3. The workflow commits `data/plays/` (sharded weekly files), `data/genres.json` and `data/playlists.json` directly to `main` after each run.
+3. The workflow commits `data/plays/` (sharded weekly files), `data/genres.json`, `data/playlists.json` and `data/shazam.json` directly to `main` after each run.
 
 ### How it works
 

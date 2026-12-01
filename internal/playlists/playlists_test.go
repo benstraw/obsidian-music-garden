@@ -100,7 +100,7 @@ type fakeAPI struct {
 	created  int
 	replaced map[string][]string
 	added    map[string][]string
-	shazam   []time.Time
+	shazam   []PlaylistItem
 }
 
 func (f *fakeAPI) CreatePlaylist(name, desc string) (Ref, error) {
@@ -116,7 +116,7 @@ func (f *fakeAPI) AddItems(id string, uris []string) error {
 	f.added[id] = append(f.added[id], uris...)
 	return nil
 }
-func (f *fakeAPI) PlaylistAddedAt(string) ([]time.Time, error) { return f.shazam, nil }
+func (f *fakeAPI) PlaylistItems(string) ([]PlaylistItem, error) { return f.shazam, nil }
 
 func writeShard(t *testing.T, dir, key string, ps []models.Play) {
 	t.Helper()
@@ -140,13 +140,17 @@ func TestSync_createsFinishedWeeksOnceAndBatches(t *testing.T) {
 	writeShard(t, dir, "2026-W48", []models.Play{{TrackID: "now", PlayedAt: "2026-11-24T10:00:00Z"}})
 
 	api := &fakeAPI{replaced: map[string][]string{}, added: map[string][]string{},
-		shazam: []time.Time{time.Date(2026, 11, 18, 0, 0, 0, 0, time.UTC), time.Date(2026, 11, 10, 0, 0, 0, 0, time.UTC)}}
+		shazam: []PlaylistItem{{ID: "old", AddedAt: "2026-11-10T00:00:00Z"}, {ID: "new", AddedAt: "2026-11-18T00:00:00Z"}}}
 	f := &File{Weeks: map[string]*Week{}}
 	now := time.Date(2026, 11, 25, 0, 0, 0, 0, time.UTC) // in W48, so W48 is not finished
 	opt := Options{PlaysDir: dir, ShazamPlaylistID: "shz", Now: now}
 
-	if err := Sync(api, f, opt); err != nil {
+	sh, err := Sync(api, f, opt)
+	if err != nil {
 		t.Fatal(err)
+	}
+	if sh == nil || len(sh.Tracks) != 2 || sh.Tracks[0].ID != "new" || sh.Playlist.ID != "shz" {
+		t.Fatalf("shazam file = %+v", sh)
 	}
 	if api.created != 1 {
 		t.Fatalf("created %d playlists, want 1", api.created)
@@ -166,7 +170,7 @@ func TestSync_createsFinishedWeeksOnceAndBatches(t *testing.T) {
 	}
 
 	// Second run changes nothing.
-	if err := Sync(api, f, opt); err != nil {
+	if _, err := Sync(api, f, opt); err != nil {
 		t.Fatal(err)
 	}
 	if api.created != 1 {

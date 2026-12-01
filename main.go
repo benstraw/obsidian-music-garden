@@ -1071,7 +1071,7 @@ func runPlaylists(args []string, paths runtimePaths) {
 	if shazamID == "" {
 		shazamID = playlists.DefaultShazamPlaylistID
 	}
-	syncErr := playlists.Sync(playlists.SpotifyAPI{C: c}, f, playlists.Options{
+	shazam, syncErr := playlists.Sync(playlists.SpotifyAPI{C: c}, f, playlists.Options{
 		PlaysDir:         paths.playsDir,
 		ShazamPlaylistID: shazamID,
 		Now:              time.Now(),
@@ -1093,6 +1093,9 @@ func runPlaylists(args []string, paths runtimePaths) {
 		for _, k := range keys {
 			fmt.Printf("%s: %d new on the Shazam playlist\n", k, f.Weeks[k].ShazamAdded)
 		}
+		if shazam != nil {
+			fmt.Printf("Shazam playlist: %d tracks, newest %q added %s\n", len(shazam.Tracks), firstName(shazam), firstAdded(shazam))
+		}
 		fmt.Println("Dry run: nothing saved.")
 		return
 	}
@@ -1102,9 +1105,31 @@ func runPlaylists(args []string, paths runtimePaths) {
 		fmt.Fprintln(os.Stderr, "save playlists:", err)
 		os.Exit(1)
 	}
+	if shazam != nil {
+		shazamPath := filepath.Join(filepath.Dir(out), "shazam.json")
+		if err := playlists.SaveShazam(shazamPath, shazam); err != nil {
+			fmt.Fprintln(os.Stderr, "save shazam:", err)
+			os.Exit(1)
+		}
+		fmt.Printf("Saved %s (%d tracks).\n", shazamPath, len(shazam.Tracks))
+	}
 	if syncErr != nil {
 		fmt.Fprintln(os.Stderr, "playlists:", syncErr)
 		os.Exit(1)
 	}
 	fmt.Printf("Saved %s (%d weeks).\n", out, len(f.Weeks))
+}
+
+func firstName(s *playlists.ShazamFile) string {
+	if len(s.Tracks) == 0 {
+		return ""
+	}
+	return s.Tracks[0].Name
+}
+
+func firstAdded(s *playlists.ShazamFile) string {
+	if len(s.Tracks) == 0 {
+		return ""
+	}
+	return s.Tracks[0].AddedAt
 }

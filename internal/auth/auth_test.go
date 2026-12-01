@@ -40,3 +40,13 @@ func TestSaveLoadTokens_RoundTrip(t *testing.T) {
 		t.Fatalf("loaded tokens mismatch: got %+v want %+v", loaded, original)
 	}
 }
+
+func TestKeepRefreshToken(t *testing.T) {
+	old := TokenResponse{RefreshToken: "old"}
+	if got := KeepRefreshToken(old, TokenResponse{AccessToken: "a"}); got.RefreshToken != "old" || got.AccessToken != "a" {
+		t.Errorf("empty refresh token not carried over: %+v", got)
+	}
+	if got := KeepRefreshToken(old, TokenResponse{RefreshToken: "new"}); got.RefreshToken != "new" {
+		t.Errorf("new refresh token not kept: %+v", got)
+	}
+}

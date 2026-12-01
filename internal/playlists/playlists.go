@@ -228,12 +228,48 @@ func CountByWeek(times []time.Time) map[string]int {
 	return counts
 }
 
+// Artist is a track's artist.
+type Artist struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// PlaylistItem is one track in a playlist, with when it was added.
+type PlaylistItem struct {
+	AddedAt string               `json:"added_at"`
+	ID      string               `json:"id"`
+	Name    string               `json:"name"`
+	URL     string               `json:"url"`
+	Artists []Artist             `json:"artists"`
+	Album   string               `json:"album"`
+	Images  []models.ArtistImage `json:"images"`
+}
+
+// ShazamFile is the whole of data/shazam.json: every track on the Shazam
+// playlist, most recently added first.
+type ShazamFile struct {
+	Playlist Ref            `json:"playlist"`
+	Tracks   []PlaylistItem `json:"tracks"`
+}
+
+// SaveShazam writes s to path as indented JSON.
+func SaveShazam(path string, s *ShazamFile) error {
+	data, err := json.MarshalIndent(s, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, append(data, '\n'), 0o644)
+}
+
 // API is the slice of the Spotify Web API that Sync needs.
 type API interface {
 	CreatePlaylist(name, description string) (Ref, error)
 	ReplaceItems(playlistID string, uris []string) error
 	AddItems(playlistID string, uris []string) error
-	PlaylistAddedAt(playlistID string) ([]time.Time, error)
+	PlaylistItems(playlistID string) ([]PlaylistItem, error)
 }
 
 // SetItems makes a playlist hold exactly uris, 100 at a time: the first batch
@@ -269,7 +305,8 @@ type Options struct {
 // Sync brings f up to date: a playlist for every finished week with plays,
 // and Shazam counts for every week. It changes f in place; the caller saves
 // it, even after an error, so playlists already created are not made twice.
-func Sync(api API, f *File, opt Options) error {
+// It also returns the Shazam playlist's tracks (nil when not read).
+func Sync(api API, f *File, opt Options) (*ShazamFile, error) {
 	logf := opt.Log
 	if logf == nil {
 		logf = func(string, ...any) {}
@@ -277,16 +314,16 @@ func Sync(api API, f *File, opt Options) error {
 
 	weeks, err := FinishedWeeks(opt.PlaysDir, opt.Now)
 	if err != nil {
-		return fmt.Errorf("list weeks: %w", err)
+		return nil, fmt.Errorf("list weeks: %w", err)
 	}
 	for _, key := range weeks {
 		start, err := WeekStart(key)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		ps, err := plays.LoadShardedRange(opt.PlaysDir, start, start)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		uris := OrderedTrackURIs(ps)
 		w := f.Weeks[key]
@@ -305,29 +342,37 @@ func Sync(api API, f *File, opt Options) error {
 		if action == Create {
 			name, desc, err := NameAndDescription(key)
 			if err != nil {
-				return err
+				return nil, err
 			}
 			ref, err := api.CreatePlaylist(name, desc)
 			if err != nil {
-				return fmt.Errorf("%s: create playlist: %w", key, err)
+				return nil, fmt.Errorf("%s: create playlist: %w", key, err)
 			}
 			w.ID, w.URL, w.Name = ref.ID, ref.URL, name
 			w.CreatedAt = opt.Now.UTC().Format(time.RFC3339)
 		}
 		if err := SetItems(api, w.ID, uris); err != nil {
-			return fmt.Errorf("%s: set items: %w", key, err)
+			return nil, fmt.Errorf("%s: set items: %w", key, err)
 		}
 		w.Tracks = len(uris)
 	}
 
 	if opt.ShazamPlaylistID == "" {
-		return nil
+		return nil, nil
 	}
-	added, err := api.PlaylistAddedAt(opt.ShazamPlaylistID)
+	items, err := api.PlaylistItems(opt.ShazamPlaylistID)
 	if err != nil {
-		return fmt.Errorf("read Shazam playlist: %w", err)
+		return nil, fmt.Errorf("read Shazam playlist: %w", err)
 	}
-	f.Shazam = &Ref{ID: opt.ShazamPlaylistID, URL: "https://open.spotify.com/playlist/" + opt.ShazamPlaylistID}
+	ref := Ref{ID: opt.ShazamPlaylistID, URL: "https://open.spotify.com/playlist/" + opt.ShazamPlaylistID}
+	f.Shazam = &ref
+	var added []time.Time
+	for _, it := range items {
+		if t, err := time.Parse(time.RFC3339, it.AddedAt); err == nil {
+			added = append(added, t)
+		}
+	}
+	sort.SliceStable(items, func(i, j int) bool { return items[i].AddedAt > items[j].AddedAt })
 	counts := CountByWeek(added)
 	for _, w := range f.Weeks {
 		w.ShazamAdded = 0
@@ -340,5 +385,5 @@ func Sync(api API, f *File, opt Options) error {
 		}
 		w.ShazamAdded = n
 	}
-	return nil
+	return &ShazamFile{Playlist: ref, Tracks: items}, nil
 }

@@ -23,6 +23,7 @@ data/
   plays.json.bak                Legacy file renamed on first post-upgrade collect (can be deleted)
   genres.json                   Artist metadata cache (genres + Spotify images)
   playlists.json                Weekly playlist ids/urls + Shazam counts (git-committed via Actions)
+  shazam.json                   Shazam playlist tracks with added_at, newest first (git-committed via Actions)
 ```
 
 ## Data Flow
@@ -163,6 +164,7 @@ main.runPlaylists(args)
        │    items:   PUT  /playlists/{id}/items (first 100), POST for the rest
        └─ GET /playlists/{shazam}/items         added_at → shazam_added per week
   → playlists.Save (always, even after an error)
+  → playlists.SaveShazam(data/shazam.json)   every Shazam track, newest first
 ```
 
 ## Play Data Storage

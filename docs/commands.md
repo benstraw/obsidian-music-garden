@@ -215,6 +215,11 @@ records them in `data/playlists.json` (beside `data/plays/`, or
 - It also reads the Shazam playlist (`MUSIC_SHAZAM_PLAYLIST_ID`, default
   `0MhebOaHBnLgtXQJnAk2Yz`) and stores, per week, how many songs were added to
   it (`shazam_added`). Shazam songs are not added to the weekly playlists.
+- It also writes the Shazam playlist's full track list to `data/shazam.json`
+  (beside `playlists.json`), most recently added first. Each track has
+  `added_at`, `id`, `name`, `url`, `artists` (`id`, `name`), `album` and
+  `images` (album art, Spotify's 640/300/64 sizes). benstrawbridge.com uses
+  it for the Shazam section on `/listening/` and the full Shazam page.
 - The file is saved even after an error, so a playlist that was created is
   never created again.
 

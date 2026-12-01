@@ -7,9 +7,9 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/benstraw/music-garden/internal/client"
+	"github.com/benstraw/music-garden/internal/models"
 )
 
 // SpotifyAPI implements API with the Web API paths in force since the
@@ -60,23 +60,38 @@ func (s SpotifyAPI) AddItems(playlistID string, uris []string) error {
 	return err
 }
 
-// PlaylistAddedAt pages through a playlist the user owns and returns when
-// each item was added.
-func (s SpotifyAPI) PlaylistAddedAt(playlistID string) ([]time.Time, error) {
-	var times []time.Time
+// PlaylistItems pages through a playlist the user owns and returns its
+// tracks with when each was added. Since February 2026 each entry's object is
+// `item`; `track` is a deprecated alias, used only as a fallback.
+func (s SpotifyAPI) PlaylistItems(playlistID string) ([]PlaylistItem, error) {
+	type apiTrack struct {
+		ID           string `json:"id"`
+		Name         string `json:"name"`
+		Type         string `json:"type"`
+		ExternalURLs struct {
+			Spotify string `json:"spotify"`
+		} `json:"external_urls"`
+		Artists []Artist `json:"artists"`
+		Album   struct {
+			Name   string               `json:"name"`
+			Images []models.ArtistImage `json:"images"`
+		} `json:"album"`
+	}
+	var out []PlaylistItem
 	const limit = 50
 	for offset := 0; ; offset += limit {
 		params := url.Values{}
 		params.Set("limit", strconv.Itoa(limit))
 		params.Set("offset", strconv.Itoa(offset))
-		params.Set("fields", "items(added_at),total")
 		resp, err := s.C.Get("/playlists/"+playlistID+"/items", params)
 		if err != nil {
 			return nil, err
 		}
 		var page struct {
 			Items []struct {
-				AddedAt string `json:"added_at"`
+				AddedAt string    `json:"added_at"`
+				Item    *apiTrack `json:"item"`
+				Track   *apiTrack `json:"track"`
 			} `json:"items"`
 			Total int `json:"total"`
 		}
@@ -84,17 +99,32 @@ func (s SpotifyAPI) PlaylistAddedAt(playlistID string) ([]time.Time, error) {
 			return nil, fmt.Errorf("decode playlist items: %w", err)
 		}
 		for _, it := range page.Items {
-			if strings.TrimSpace(it.AddedAt) == "" {
+			tr := it.Item
+			if tr == nil {
+				tr = it.Track
+			}
+			if tr == nil || tr.ID == "" || strings.TrimSpace(it.AddedAt) == "" {
+				continue // removed or local track
+			}
+			if tr.Type != "" && tr.Type != "track" {
 				continue
 			}
-			t, err := time.Parse(time.RFC3339, it.AddedAt)
-			if err != nil {
-				continue
+			u := tr.ExternalURLs.Spotify
+			if u == "" {
+				u = "https://open.spotify.com/track/" + tr.ID
 			}
-			times = append(times, t)
+			out = append(out, PlaylistItem{
+				AddedAt: it.AddedAt,
+				ID:      tr.ID,
+				Name:    tr.Name,
+				URL:     u,
+				Artists: tr.Artists,
+				Album:   tr.Album.Name,
+				Images:  tr.Album.Images,
+			})
 		}
 		if len(page.Items) < limit || offset+limit >= page.Total {
-			return times, nil
+			return out, nil
 		}
 	}
 }

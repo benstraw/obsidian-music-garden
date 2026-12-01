@@ -49,7 +49,8 @@ jobs:
           SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
 
       # One public playlist per finished week, plus Shazam counts, in
-      # data/playlists.json. Never blocks collection.
+      # data/playlists.json, and the Shazam track list in data/shazam.json.
+      # Never blocks collection.
       - name: Weekly playlists
         id: playlists
         continue-on-error: true
@@ -69,7 +70,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/plays/ data/genres.json
-          if [ -f data/playlists.json ]; then git add data/playlists.json; fi
+          for f in data/playlists.json data/shazam.json; do if [ -f "$f" ]; then git add "$f"; fi; done
           git diff --cached --quiet && echo "No changes to commit" || (git commit -m "collect: update plays data" && git push)
 
       - name: Warn if playlists failed
