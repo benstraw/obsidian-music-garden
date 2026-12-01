@@ -200,6 +200,8 @@ music, or discussing musical taste.
 ```bash
 ./music-garden playlists            # create/update playlists, count Shazams, save
 ./music-garden playlists --dry-run  # print what would change; saves nothing
+./music-garden playlists --update-descriptions --only 2026-W48  # rewrite one playlist's description
+./music-garden playlists --update-descriptions                  # rewrite every outdated description
 ```
 
 Keeps one public Spotify playlist per **finished** ISO week (UTC) of plays and
@@ -208,6 +210,16 @@ records them in `data/playlists.json` (beside `data/plays/`, or
 
 - Each playlist holds every track played that week, once, most played first;
   ties go to the track first played earliest. Name: `Benstraw's Week of Nov 16, 2026`.
+  Description: `Every song I played on Spotify Nov 16–22, 2026, most played
+  first. Benstraw’s Music Brain`.
+- **No slashes or straight apostrophes in descriptions.** Spotify stores
+  descriptions HTML-escaped, and some share previews show `/` as `&#x2F;` and
+  `'` as `&#x27;`. Use the curly apostrophe (’). Names aren't escaped.
+- Changing the wording only affects new playlists. `--update-descriptions`
+  rewrites existing ones whose stored `description` differs (`--only` limits
+  it to one week). It changes public playlists, so it never runs on a
+  schedule: run it by hand, or from **Actions → Collect Spotify → Run
+  workflow** with `update_descriptions` (and optionally `only_week`).
 - A week that already has a playlist is skipped, unless its track count has
   changed (plays arrived late): then its items are replaced. Running it twice
   changes nothing.

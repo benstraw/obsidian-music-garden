@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 
@@ -56,12 +57,15 @@ func TestNameAndDescription(t *testing.T) {
 	if name != "Benstraw's Week of Nov 16, 2026" {
 		t.Errorf("name = %q", name)
 	}
-	want := "Every song I played on Spotify Nov 16–22, 2026, most played first. benstrawbridge.com/listening/weekly/2026-W47/"
+	want := "Every song I played on Spotify Nov 16–22, 2026, most played first. Benstraw\u2019s Music Brain"
 	if desc != want {
 		t.Errorf("desc = %q", desc)
 	}
+	if strings.ContainsAny(desc, "/'<>&\"") {
+		t.Errorf("desc has a character Spotify escapes: %q", desc)
+	}
 	_, desc, _ = NameAndDescription("2026-W53")
-	if want := "Every song I played on Spotify Dec 28, 2026–Jan 3, 2027, most played first. benstrawbridge.com/listening/weekly/2026-W53/"; desc != want {
+	if want := "Every song I played on Spotify Dec 28, 2026–Jan 3, 2027, most played first. Benstraw\u2019s Music Brain"; desc != want {
 		t.Errorf("year-spanning desc = %q", desc)
 	}
 }
@@ -101,6 +105,7 @@ type fakeAPI struct {
 	replaced map[string][]string
 	added    map[string][]string
 	shazam   []PlaylistItem
+	descs    map[string]string
 }
 
 func (f *fakeAPI) CreatePlaylist(name, desc string) (Ref, error) {
@@ -114,6 +119,13 @@ func (f *fakeAPI) ReplaceItems(id string, uris []string) error {
 }
 func (f *fakeAPI) AddItems(id string, uris []string) error {
 	f.added[id] = append(f.added[id], uris...)
+	return nil
+}
+func (f *fakeAPI) UpdateDescription(id, d string) error {
+	if f.descs == nil {
+		f.descs = map[string]string{}
+	}
+	f.descs[id] = d
 	return nil
 }
 func (f *fakeAPI) PlaylistItems(string) ([]PlaylistItem, error) { return f.shazam, nil }
@@ -191,5 +203,48 @@ func TestLoadSaveRoundTrip(t *testing.T) {
 	g, err := Load(p)
 	if err != nil || g.Weeks["2026-W47"].Tracks != 3 {
 		t.Fatalf("round trip: %v %+v", err, g)
+	}
+}
+
+func TestSync_updateDescriptionsOnlyWhenAsked(t *testing.T) {
+	dir := t.TempDir()
+	writeShard(t, dir, "2026-W46", []models.Play{{TrackID: "a", PlayedAt: "2026-11-10T10:00:00Z"}})
+	writeShard(t, dir, "2026-W47", []models.Play{{TrackID: "b", PlayedAt: "2026-11-17T10:00:00Z"}})
+	f := &File{Weeks: map[string]*Week{
+		"2026-W46": {ID: "p46", Tracks: 1},
+		"2026-W47": {ID: "p47", Tracks: 1},
+	}}
+	api := &fakeAPI{replaced: map[string][]string{}, added: map[string][]string{}}
+	opt := Options{PlaysDir: dir, Now: time.Date(2026, 11, 25, 0, 0, 0, 0, time.UTC)}
+
+	if _, err := Sync(api, f, opt); err != nil {
+		t.Fatal(err)
+	}
+	if len(api.descs) != 0 {
+		t.Fatalf("descriptions changed without the flag: %v", api.descs)
+	}
+
+	opt.UpdateDescriptions, opt.Only = true, "2026-W47"
+	if _, err := Sync(api, f, opt); err != nil {
+		t.Fatal(err)
+	}
+	if len(api.descs) != 1 || api.descs["p47"] == "" || f.Weeks["2026-W47"].Description == "" {
+		t.Fatalf("--only update: %v", api.descs)
+	}
+
+	opt.Only = ""
+	if _, err := Sync(api, f, opt); err != nil {
+		t.Fatal(err)
+	}
+	if len(api.descs) != 2 {
+		t.Fatalf("full update: %v", api.descs)
+	}
+	before := len(api.descs)
+	api.descs = nil
+	if _, err := Sync(api, f, opt); err != nil {
+		t.Fatal(err)
+	}
+	if len(api.descs) != 0 || before != 2 {
+		t.Errorf("second full update rewrote again: %v", api.descs)
 	}
 }

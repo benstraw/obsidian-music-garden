@@ -100,6 +100,7 @@ Usage:
   music-garden daily [--date YYYY-MM-DD]      Generate daily note for date (default: today)
   music-garden catch-up [--weeks N]           Generate missing weekly + daily notes (default: 8 weeks back)
   music-garden playlists [--dry-run]          Make a Spotify playlist for each finished week; count Shazams
+                        [--update-descriptions [--only YYYY-Www]]  Also rewrite existing playlists' descriptions
   music-garden persona                        Regenerate Music Taste context pack
   music-garden genre-backfill                 Fetch genres for all artists in plays.json
   music-garden image-backfill                 Fetch images for all artists in genres.json that have none
@@ -1054,6 +1055,8 @@ func playlistsPath(paths runtimePaths) string {
 func runPlaylists(args []string, paths runtimePaths) {
 	fs := flag.NewFlagSet("playlists", flag.ExitOnError)
 	dryRun := fs.Bool("dry-run", false, "print what would change without calling Spotify's write endpoints or saving")
+	updateDescs := fs.Bool("update-descriptions", false, "also rewrite descriptions of existing playlists to the current wording (changes public playlists)")
+	only := fs.String("only", "", "with --update-descriptions, limit it to one week, e.g. 2026-W48")
 	_ = fs.Parse(args)
 
 	c, err := getClient(paths)
@@ -1072,11 +1075,13 @@ func runPlaylists(args []string, paths runtimePaths) {
 		shazamID = playlists.DefaultShazamPlaylistID
 	}
 	shazam, syncErr := playlists.Sync(playlists.SpotifyAPI{C: c}, f, playlists.Options{
-		PlaysDir:         paths.playsDir,
-		ShazamPlaylistID: shazamID,
-		Now:              time.Now(),
-		DryRun:           *dryRun,
-		Log:              func(format string, a ...any) { fmt.Printf(format, a...) },
+		PlaysDir:           paths.playsDir,
+		ShazamPlaylistID:   shazamID,
+		Now:                time.Now(),
+		DryRun:             *dryRun,
+		UpdateDescriptions: *updateDescs,
+		Only:               *only,
+		Log:                func(format string, a ...any) { fmt.Printf(format, a...) },
 	})
 	if *dryRun {
 		if syncErr != nil {
