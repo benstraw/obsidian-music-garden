@@ -37,6 +37,7 @@ type Week struct {
 	ID          string `json:"id,omitempty"`
 	URL         string `json:"url,omitempty"`
 	Name        string `json:"name,omitempty"`
+	Description string `json:"description,omitempty"`
 	Tracks      int    `json:"tracks,omitempty"`
 	ShazamAdded int    `json:"shazam_added"`
 	CreatedAt   string `json:"created_at,omitempty"`
@@ -186,7 +187,10 @@ func NameAndDescription(key string) (string, string, error) {
 	default:
 		span = start.Format("Jan 2") + "–" + end.Format("2, 2006")
 	}
-	desc := fmt.Sprintf("Every song I played on Spotify %s, most played first. benstrawbridge.com/listening/weekly/%s/", span, key)
+	// No slashes or straight apostrophes: Spotify stores descriptions
+	// HTML-escaped, and some previews show "/" as "&#x2F;" and "'" as "&#x27;".
+	// The curly apostrophe is not escaped.
+	desc := fmt.Sprintf("Every song I played on Spotify %s, most played first. Benstraw\u2019s Music Brain", span)
 	return name, desc, nil
 }
 
@@ -270,6 +274,7 @@ type API interface {
 	ReplaceItems(playlistID string, uris []string) error
 	AddItems(playlistID string, uris []string) error
 	PlaylistItems(playlistID string) ([]PlaylistItem, error)
+	UpdateDescription(playlistID, description string) error
 }
 
 // SetItems makes a playlist hold exactly uris, 100 at a time: the first batch
@@ -299,7 +304,13 @@ type Options struct {
 	ShazamPlaylistID string
 	Now              time.Time
 	DryRun           bool
-	Log              func(format string, args ...any)
+	// UpdateDescriptions rewrites the description of existing playlists whose
+	// stored description differs from the current wording. Off by default:
+	// it changes public playlists, so it runs only when asked. Only limits
+	// it to one week key when set.
+	UpdateDescriptions bool
+	Only               string
+	Log                func(format string, args ...any)
 }
 
 // Sync brings f up to date: a playlist for every finished week with plays,
@@ -348,13 +359,37 @@ func Sync(api API, f *File, opt Options) (*ShazamFile, error) {
 			if err != nil {
 				return nil, fmt.Errorf("%s: create playlist: %w", key, err)
 			}
-			w.ID, w.URL, w.Name = ref.ID, ref.URL, name
+			w.ID, w.URL, w.Name, w.Description = ref.ID, ref.URL, name, desc
 			w.CreatedAt = opt.Now.UTC().Format(time.RFC3339)
 		}
 		if err := SetItems(api, w.ID, uris); err != nil {
 			return nil, fmt.Errorf("%s: set items: %w", key, err)
 		}
 		w.Tracks = len(uris)
+	}
+
+	if opt.UpdateDescriptions {
+		for _, key := range weeks {
+			w := f.Weeks[key]
+			if w == nil || w.ID == "" || (opt.Only != "" && key != opt.Only) {
+				continue
+			}
+			_, desc, err := NameAndDescription(key)
+			if err != nil {
+				return nil, err
+			}
+			if w.Description == desc {
+				continue
+			}
+			logf("%s: update description\n", key)
+			if opt.DryRun {
+				continue
+			}
+			if err := api.UpdateDescription(w.ID, desc); err != nil {
+				return nil, fmt.Errorf("%s: update description: %w", key, err)
+			}
+			w.Description = desc
+		}
 	}
 
 	if opt.ShazamPlaylistID == "" {

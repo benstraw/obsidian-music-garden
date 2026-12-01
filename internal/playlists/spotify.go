@@ -48,6 +48,13 @@ func (s SpotifyAPI) CreatePlaylist(name, description string) (Ref, error) {
 	return Ref{ID: out.ID, URL: u}, nil
 }
 
+// UpdateDescription changes a playlist's description (PUT /playlists/{id}).
+func (s SpotifyAPI) UpdateDescription(playlistID, description string) error {
+	body, _ := json.Marshal(map[string]any{"description": description})
+	_, err := s.C.Send(http.MethodPut, "/playlists/"+playlistID, body)
+	return err
+}
+
 func (s SpotifyAPI) ReplaceItems(playlistID string, uris []string) error {
 	body, _ := json.Marshal(map[string]any{"uris": uris})
 	_, err := s.C.Send(http.MethodPut, "/playlists/"+playlistID+"/items", body)

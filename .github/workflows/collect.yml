@@ -7,6 +7,15 @@ on:
     # benstrawbridge.com's sync copies the data at 06:00 UTC.
     - cron: '0 13,17,21,1,5,9 * * *'
   workflow_dispatch:
+    inputs:
+      update_descriptions:
+        description: "Also rewrite existing playlists' descriptions (changes public playlists)"
+        type: boolean
+        default: false
+      only_week:
+        description: "With update_descriptions, limit it to one week, e.g. 2026-W48 (blank = all)"
+        type: string
+        default: ""
 
 jobs:
   collect:
@@ -54,10 +63,19 @@ jobs:
       - name: Weekly playlists
         id: playlists
         continue-on-error: true
-        run: ./music-garden playlists
+        run: |
+          args=()
+          if [ "$UPDATE_DESCRIPTIONS" = "true" ]; then
+            args+=(--update-descriptions)
+            if [ -n "$ONLY_WEEK" ]; then args+=(--only "$ONLY_WEEK"); fi
+          fi
+          ./music-garden playlists "${args[@]}"
         env:
           SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
           SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          # Scheduled runs have no inputs, so they never rewrite descriptions.
+          UPDATE_DESCRIPTIONS: ${{ inputs.update_descriptions }}
+          ONLY_WEEK: ${{ inputs.only_week }}
 
       - name: Save tokens to cache
         uses: actions/cache/save@v4
