@@ -5,6 +5,464 @@
   },
   "tracks": [
     {
+      "added_at": "2026-12-04T23:20:59Z",
+      "id": "5gB2IrxOCX2j9bMnHKP38i",
+      "name": "Life is a Highway",
+      "url": "https://open.spotify.com/track/5gB2IrxOCX2j9bMnHKP38i",
+      "artists": [
+        {
+          "id": "0a1gHP0HAqALbEyxaD5Ngn",
+          "name": "Rascal Flatts"
+        }
+      ],
+      "album": "Cars (Original Motion Picture Soundtrack)",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab67616d0000b273a73bb6afa8cb999aafb3c150",
+          "height": 640,
+          "width": 640
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00001e02a73bb6afa8cb999aafb3c150",
+          "height": 300,
+          "width": 300
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00004851a73bb6afa8cb999aafb3c150",
+          "height": 64,
+          "width": 64
+        }
+      ]
+    },
+    {
+      "added_at": "2026-12-04T23:13:08Z",
+      "id": "1vrd6UOGamcKNGnSHJQlSt",
+      "name": "Love Story",
+      "url": "https://open.spotify.com/track/1vrd6UOGamcKNGnSHJQlSt",
+      "artists": [
+        {
+          "id": "06HL4z0CvFAxyc27GXpf02",
+          "name": "Taylor Swift"
+        }
+      ],
+      "album": "Fearless",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab67616d0000b2737b25c072237f29ee50025fdc",
+          "height": 640,
+          "width": 640
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00001e027b25c072237f29ee50025fdc",
+          "height": 300,
+          "width": 300
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d000048517b25c072237f29ee50025fdc",
+          "height": 64,
+          "width": 64
+        }
+      ]
+    },
+    {
+      "added_at": "2026-12-04T22:52:14Z",
+      "id": "5Sqfw0uCMrc2Xam8hXfMMj",
+      "name": "Give It Away",
+      "url": "https://open.spotify.com/track/5Sqfw0uCMrc2Xam8hXfMMj",
+      "artists": [
+        {
+          "id": "5vngPClqofybhPERIqQMYd",
+          "name": "George Strait"
+        }
+      ],
+      "album": "Best Of (Deluxe Edition)",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab67616d0000b273ad7a0ed345fcbcaf9cac377f",
+          "height": 640,
+          "width": 640
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00001e02ad7a0ed345fcbcaf9cac377f",
+          "height": 300,
+          "width": 300
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00004851ad7a0ed345fcbcaf9cac377f",
+          "height": 64,
+          "width": 64
+        }
+      ]
+    },
+    {
+      "added_at": "2026-12-04T20:59:17Z",
+      "id": "1DgtQlVNotingln271ZKCx",
+      "name": "White Horse",
+      "url": "https://open.spotify.com/track/1DgtQlVNotingln271ZKCx",
+      "artists": [
+        {
+          "id": "4YLtscXsxbVgi031ovDDdh",
+          "name": "Chris Stapleton"
+        }
+      ],
+      "album": "Higher",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab67616d0000b273de2e30cf7205b45a0ba3877f",
+          "height": 640,
+          "width": 640
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00001e02de2e30cf7205b45a0ba3877f",
+          "height": 300,
+          "width": 300
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00004851de2e30cf7205b45a0ba3877f",
+          "height": 64,
+          "width": 64
+        }
+      ]
+    },
+    {
+      "added_at": "2026-12-04T20:40:45Z",
+      "id": "7zhtLp2V3lNXdllknAqbKk",
+      "name": "Don't You Want Me",
+      "url": "https://open.spotify.com/track/7zhtLp2V3lNXdllknAqbKk",
+      "artists": [
+        {
+          "id": "1aX2dmV8XoHYCOQRxjPESG",
+          "name": "The Human League"
+        }
+      ],
+      "album": "Dare!/Love And Dancing",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab67616d0000b273018394d83431a1db58f2c8fd",
+          "height": 640,
+          "width": 640
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00001e02018394d83431a1db58f2c8fd",
+          "height": 300,
+          "width": 300
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00004851018394d83431a1db58f2c8fd",
+          "height": 64,
+          "width": 64
+        }
+      ]
+    },
+    {
+      "added_at": "2026-12-04T20:37:39Z",
+      "id": "4o6BgsqLIBViaGVbx5rbRk",
+      "name": "You Make My Dreams (Come True)",
+      "url": "https://open.spotify.com/track/4o6BgsqLIBViaGVbx5rbRk",
+      "artists": [
+        {
+          "id": "77tT1kLj6mCWtFNqiOmP9H",
+          "name": "Daryl Hall \u0026 John Oates"
+        }
+      ],
+      "album": "Voices",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab67616d0000b273fe1a9aa59e3c6189a09ae37a",
+          "height": 640,
+          "width": 640
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00001e02fe1a9aa59e3c6189a09ae37a",
+          "height": 300,
+          "width": 300
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00004851fe1a9aa59e3c6189a09ae37a",
+          "height": 64,
+          "width": 64
+        }
+      ]
+    },
+    {
+      "added_at": "2026-12-04T20:18:47Z",
+      "id": "17phhZDn6oGtzMe56NuWvj",
+      "name": "Lose Control",
+      "url": "https://open.spotify.com/track/17phhZDn6oGtzMe56NuWvj",
+      "artists": [
+        {
+          "id": "33qOK5uJ8AR2xuQQAhHump",
+          "name": "Teddy Swims"
+        }
+      ],
+      "album": "I've Tried Everything But Therapy (Part 1)",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab67616d0000b273ebea8d4457c4db5b2088f287",
+          "height": 640,
+          "width": 640
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00001e02ebea8d4457c4db5b2088f287",
+          "height": 300,
+          "width": 300
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00004851ebea8d4457c4db5b2088f287",
+          "height": 64,
+          "width": 64
+        }
+      ]
+    },
+    {
+      "added_at": "2026-12-04T20:15:03Z",
+      "id": "0O45fw2L5vsWpdsOdXwNAR",
+      "name": "SexyBack (feat. Timbaland)",
+      "url": "https://open.spotify.com/track/0O45fw2L5vsWpdsOdXwNAR",
+      "artists": [
+        {
+          "id": "31TPClRtHm23RisEBtV3X7",
+          "name": "Justin Timberlake"
+        },
+        {
+          "id": "5Y5TRrQiqgUO4S36tzjIRZ",
+          "name": "Timbaland"
+        }
+      ],
+      "album": "FutureSex/LoveSounds",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab67616d0000b273c6ba98fd3f3b396a6c6f7091",
+          "height": 640,
+          "width": 640
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00001e02c6ba98fd3f3b396a6c6f7091",
+          "height": 300,
+          "width": 300
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00004851c6ba98fd3f3b396a6c6f7091",
+          "height": 64,
+          "width": 64
+        }
+      ]
+    },
+    {
+      "added_at": "2026-12-04T20:10:52Z",
+      "id": "3anaHXs7z8NwLUatPxqJlE",
+      "name": "Amen",
+      "url": "https://open.spotify.com/track/3anaHXs7z8NwLUatPxqJlE",
+      "artists": [
+        {
+          "id": "3y2cIKLjiOlp1Np37WiUdH",
+          "name": "Shaboozey"
+        },
+        {
+          "id": "19k8AgwwTSxeaxkOuCQEJs",
+          "name": "Jelly Roll"
+        }
+      ],
+      "album": "Where I've Been, Isn't Where I'm Going: The Complete Edition",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab67616d0000b273418928aaa773c62f7954bc03",
+          "height": 640,
+          "width": 640
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00001e02418928aaa773c62f7954bc03",
+          "height": 300,
+          "width": 300
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00004851418928aaa773c62f7954bc03",
+          "height": 64,
+          "width": 64
+        }
+      ]
+    },
+    {
+      "added_at": "2026-12-04T20:05:10Z",
+      "id": "3z1PqYwMtct2Dm4R9lhWnT",
+      "name": "Gunpowder \u0026 Lead",
+      "url": "https://open.spotify.com/track/3z1PqYwMtct2Dm4R9lhWnT",
+      "artists": [
+        {
+          "id": "66lH4jAE7pqPlOlzUKbwA0",
+          "name": "Miranda Lambert"
+        }
+      ],
+      "album": "Crazy Ex-Girlfriend",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab67616d0000b273a3073ee07b569db149c50cc4",
+          "height": 640,
+          "width": 640
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00001e02a3073ee07b569db149c50cc4",
+          "height": 300,
+          "width": 300
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00004851a3073ee07b569db149c50cc4",
+          "height": 64,
+          "width": 64
+        }
+      ]
+    },
+    {
+      "added_at": "2026-12-04T20:01:31Z",
+      "id": "5WDLRQ3VCdVrKw0njWe5E5",
+      "name": "Careless Whisper",
+      "url": "https://open.spotify.com/track/5WDLRQ3VCdVrKw0njWe5E5",
+      "artists": [
+        {
+          "id": "19ra5tSw0tWufvUp8GotLo",
+          "name": "George Michael"
+        }
+      ],
+      "album": "Ladies \u0026 Gentlemen",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab67616d0000b273813629baee66b2ec5f90ebee",
+          "height": 640,
+          "width": 640
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00001e02813629baee66b2ec5f90ebee",
+          "height": 300,
+          "width": 300
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00004851813629baee66b2ec5f90ebee",
+          "height": 64,
+          "width": 64
+        }
+      ]
+    },
+    {
+      "added_at": "2026-12-04T19:52:00Z",
+      "id": "4jTqsgDaffdNH0BMBwhjFv",
+      "name": "I Love Rock 'N Roll",
+      "url": "https://open.spotify.com/track/4jTqsgDaffdNH0BMBwhjFv",
+      "artists": [
+        {
+          "id": "1Fmb52lZ6Jv7FMWXXTPO3K",
+          "name": "Joan Jett \u0026 the Blackhearts"
+        }
+      ],
+      "album": "I Love Rock 'N' Roll (Expanded Edition)",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab67616d0000b2739d931a490797521a395708e8",
+          "height": 640,
+          "width": 640
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00001e029d931a490797521a395708e8",
+          "height": 300,
+          "width": 300
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d000048519d931a490797521a395708e8",
+          "height": 64,
+          "width": 64
+        }
+      ]
+    },
+    {
+      "added_at": "2026-12-04T19:42:34Z",
+      "id": "4S1VYqwfkLit9mKVY3MXoo",
+      "name": "Forever Young",
+      "url": "https://open.spotify.com/track/4S1VYqwfkLit9mKVY3MXoo",
+      "artists": [
+        {
+          "id": "0xliTEbFfy5HQHvsTknTkX",
+          "name": "Alphaville"
+        }
+      ],
+      "album": "Forever Young",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab67616d0000b273b9c4979446c4d39bc08e9503",
+          "height": 640,
+          "width": 640
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00001e02b9c4979446c4d39bc08e9503",
+          "height": 300,
+          "width": 300
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00004851b9c4979446c4d39bc08e9503",
+          "height": 64,
+          "width": 64
+        }
+      ]
+    },
+    {
+      "added_at": "2026-12-04T19:11:45Z",
+      "id": "1bXKpjbalq0If54LBffE0i",
+      "name": "Heart of Stone",
+      "url": "https://open.spotify.com/track/1bXKpjbalq0If54LBffE0i",
+      "artists": [
+        {
+          "id": "19k8AgwwTSxeaxkOuCQEJs",
+          "name": "Jelly Roll"
+        }
+      ],
+      "album": "Beautifully Broken",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab67616d0000b273d80f1f7607d4b12390321773",
+          "height": 640,
+          "width": 640
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00001e02d80f1f7607d4b12390321773",
+          "height": 300,
+          "width": 300
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00004851d80f1f7607d4b12390321773",
+          "height": 64,
+          "width": 64
+        }
+      ]
+    },
+    {
+      "added_at": "2026-12-04T19:10:44Z",
+      "id": "3IC48D3MHkwMTXmbfAe1Jl",
+      "name": "Anytime Soon",
+      "url": "https://open.spotify.com/track/3IC48D3MHkwMTXmbfAe1Jl",
+      "artists": [
+        {
+          "id": "3FfvYsEGaIb52QPXhg4DcH",
+          "name": "Jason Aldean"
+        }
+      ],
+      "album": "Songs About Us",
+      "images": [
+        {
+          "url": "https://i.scdn.co/image/ab67616d0000b27320b84ef26129940c0b3c38a4",
+          "height": 640,
+          "width": 640
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d00001e0220b84ef26129940c0b3c38a4",
+          "height": 300,
+          "width": 300
+        },
+        {
+          "url": "https://i.scdn.co/image/ab67616d0000485120b84ef26129940c0b3c38a4",
+          "height": 64,
+          "width": 64
+        }
+      ]
+    },
+    {
       "added_at": "2026-12-02T06:19:35Z",
       "id": "1DpEz1uyB1VenFW3orclTK",
       "name": "Sweet Emotion",
