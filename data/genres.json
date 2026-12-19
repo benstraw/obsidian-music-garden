@@ -2479,6 +2479,40 @@
     ],
     "last_updated": "2026-06-12"
   },
+  "0qqGnmHBX2yVvCITRAvuRD": {
+    "name": "The Stanley Brothers",
+    "genres": [
+      "bluegrass",
+      "christian bluegrass",
+      "country christian",
+      "traditional country",
+      "southern gospel",
+      "newgrass"
+    ],
+    "images": [
+      {
+        "url": "https://i.scdn.co/image/915f0df6337f9d65b58cf00f44af14d140a526fc",
+        "height": 1414,
+        "width": 1000
+      },
+      {
+        "url": "https://i.scdn.co/image/523ed7f9cd3f497694d11c655def430edb7029d1",
+        "height": 905,
+        "width": 640
+      },
+      {
+        "url": "https://i.scdn.co/image/2c896b5cf455e66deb4417dd842200c6a3e3eeb3",
+        "height": 283,
+        "width": 200
+      },
+      {
+        "url": "https://i.scdn.co/image/abebea48bf4451cb5cc6ea23b30ba112fd7b428e",
+        "height": 91,
+        "width": 64
+      }
+    ],
+    "last_updated": "2026-12-19"
+  },
   "0rfAzeDV3F6jn9Hd0r6CrQ": {
     "name": "Remy Sher",
     "genres": [],
@@ -6402,6 +6436,37 @@
       }
     ],
     "last_updated": "2026-09-05"
+  },
+  "2QbOmHGXuu6YicESTiz3ck": {
+    "name": "The Fairfield Four",
+    "genres": [
+      "traditional gospel",
+      "southern gospel",
+      "bluegrass"
+    ],
+    "images": [
+      {
+        "url": "https://i.scdn.co/image/7c86bcba8752d34b925ee2eff400e16cc860c311",
+        "height": 611,
+        "width": 1000
+      },
+      {
+        "url": "https://i.scdn.co/image/bb135f360694cee1c5a5a55831285f1fbf1fcfc0",
+        "height": 391,
+        "width": 640
+      },
+      {
+        "url": "https://i.scdn.co/image/1ee2cfaec1099edc21821eaedcc521524730864f",
+        "height": 122,
+        "width": 200
+      },
+      {
+        "url": "https://i.scdn.co/image/70901babf46a785f65ace9e875849931cf8cabd2",
+        "height": 39,
+        "width": 64
+      }
+    ],
+    "last_updated": "2026-12-19"
   },
   "2QsynagSdAqZj3U9HgDzjD": {
     "name": "Bob Marley \u0026 The Wailers",
