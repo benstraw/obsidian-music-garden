@@ -6694,6 +6694,33 @@
     ],
     "last_updated": "2026-09-14"
   },
+  "2UazAtjfzqBF0Nho2awK4z": {
+    "name": "Stone Temple Pilots",
+    "genres": [
+      "grunge",
+      "alternative rock",
+      "post-grunge",
+      "rock"
+    ],
+    "images": [
+      {
+        "url": "https://i.scdn.co/image/ab6761610000e5eb4bb64f87db255d76538b905f",
+        "height": 640,
+        "width": 640
+      },
+      {
+        "url": "https://i.scdn.co/image/ab676161000051744bb64f87db255d76538b905f",
+        "height": 320,
+        "width": 320
+      },
+      {
+        "url": "https://i.scdn.co/image/ab6761610000f1784bb64f87db255d76538b905f",
+        "height": 160,
+        "width": 160
+      }
+    ],
+    "last_updated": "2026-12-23"
+  },
   "2UqjDAXnDxejEyE0CzfUrZ": {
     "name": "Robert Schumann",
     "genres": [
@@ -14327,6 +14354,35 @@
     ],
     "last_updated": "2026-04-21"
   },
+  "5M52tdBnJaKSvOpJGz8mfZ": {
+    "name": "Black Sabbath",
+    "genres": [
+      "metal",
+      "heavy metal",
+      "rock",
+      "stoner rock",
+      "doom metal",
+      "hard rock"
+    ],
+    "images": [
+      {
+        "url": "https://i.scdn.co/image/ab6761610000e5ebd109fa1e6b28ddfc5846cc4f",
+        "height": 640,
+        "width": 640
+      },
+      {
+        "url": "https://i.scdn.co/image/ab67616100005174d109fa1e6b28ddfc5846cc4f",
+        "height": 320,
+        "width": 320
+      },
+      {
+        "url": "https://i.scdn.co/image/ab6761610000f178d109fa1e6b28ddfc5846cc4f",
+        "height": 160,
+        "width": 160
+      }
+    ],
+    "last_updated": "2026-12-23"
+  },
   "5Mr6zawZ90BzjY14EROmSm": {
     "name": "Cybotron",
     "genres": [
@@ -14678,6 +14734,38 @@
       }
     ],
     "last_updated": "2026-03-18"
+  },
+  "5UqTO8smerMvxHYA5xsXb6": {
+    "name": "Sonic Youth",
+    "genres": [
+      "noise rock",
+      "grunge",
+      "alternative rock",
+      "post-punk"
+    ],
+    "images": [
+      {
+        "url": "https://i.scdn.co/image/af335c11a73e9311516bb28800be58311410d1be",
+        "height": 987,
+        "width": 1000
+      },
+      {
+        "url": "https://i.scdn.co/image/a6f14050fe0b0e188d23298efffd3ff06511e99c",
+        "height": 632,
+        "width": 640
+      },
+      {
+        "url": "https://i.scdn.co/image/976d63d12b1c9ea37edbef69ad5439ab79a59889",
+        "height": 197,
+        "width": 200
+      },
+      {
+        "url": "https://i.scdn.co/image/4efa809bcbed4385812febceb5fe665f6dde361e",
+        "height": 63,
+        "width": 64
+      }
+    ],
+    "last_updated": "2026-12-23"
   },
   "5V5vvh5MgM7vDuPp4lJYkh": {
     "name": "Sun Ra Arkestra",
