@@ -1,5 +1,82 @@
 [
   {
+    "played_at": "2027-01-02T16:01:55.903Z",
+    "track_id": "3G2r8xfV8zE8gHB2BBikLM",
+    "track_name": "Do Today",
+    "artist_id": "6IKlXZEFOvk9itrP1s0knJ",
+    "artist_name": "The Red Clay Strays",
+    "artist_spotify_url": "https://open.spotify.com/artist/6IKlXZEFOvk9itrP1s0knJ",
+    "album_name": "Do Today",
+    "duration_ms": 251392,
+    "track_spotify_url": "https://open.spotify.com/track/3G2r8xfV8zE8gHB2BBikLM"
+  },
+  {
+    "played_at": "2027-01-02T15:57:44.318Z",
+    "track_id": "6lAzalfQMfuyLJK2KpPor9",
+    "track_name": "My Way",
+    "artist_id": "2QMsj4XJ7ne2hojxt6v5eb",
+    "artist_name": "Riley Green",
+    "artist_spotify_url": "https://open.spotify.com/artist/2QMsj4XJ7ne2hojxt6v5eb",
+    "album_name": "That's Just Me",
+    "duration_ms": 242956,
+    "track_spotify_url": "https://open.spotify.com/track/6lAzalfQMfuyLJK2KpPor9"
+  },
+  {
+    "played_at": "2027-01-02T15:53:40.949Z",
+    "track_id": "0CAJf1fmRoNke2C7Zdif0f",
+    "track_name": "Bottomland",
+    "artist_id": "5QNm7E7RU2m64l6Gliu8Oy",
+    "artist_name": "HARDY",
+    "artist_spotify_url": "https://open.spotify.com/artist/5QNm7E7RU2m64l6Gliu8Oy",
+    "album_name": "COUNTRY! COUNTRY!",
+    "duration_ms": 184942,
+    "track_spotify_url": "https://open.spotify.com/track/0CAJf1fmRoNke2C7Zdif0f"
+  },
+  {
+    "played_at": "2027-01-02T15:50:35.768Z",
+    "track_id": "289RsNdKf9s0p7uQQc8SZ7",
+    "track_name": "Hey There Son",
+    "artist_id": "2ErsJAz6qJ5cqjoVAvfvaC",
+    "artist_name": "Charles Wesley Godwin",
+    "artist_spotify_url": "https://open.spotify.com/artist/2ErsJAz6qJ5cqjoVAvfvaC",
+    "album_name": "Hey There Son",
+    "duration_ms": 255680,
+    "track_spotify_url": "https://open.spotify.com/track/289RsNdKf9s0p7uQQc8SZ7"
+  },
+  {
+    "played_at": "2027-01-02T15:46:19.979Z",
+    "track_id": "2tjjaNvHBeZTTDsvDkMhk6",
+    "track_name": "Gary",
+    "artist_id": "4DSDa4HvAWqvb3dMHUOAfd",
+    "artist_name": "Stephen Wilson Jr.",
+    "artist_spotify_url": "https://open.spotify.com/artist/4DSDa4HvAWqvb3dMHUOAfd",
+    "album_name": "Gary",
+    "duration_ms": 369752,
+    "track_spotify_url": "https://open.spotify.com/track/2tjjaNvHBeZTTDsvDkMhk6"
+  },
+  {
+    "played_at": "2027-01-02T15:44:36.748Z",
+    "track_id": "5HMmz01XM5IYaGP0KSsDvQ",
+    "track_name": "Gary",
+    "artist_id": "4DSDa4HvAWqvb3dMHUOAfd",
+    "artist_name": "Stephen Wilson Jr.",
+    "artist_spotify_url": "https://open.spotify.com/artist/4DSDa4HvAWqvb3dMHUOAfd",
+    "album_name": "Gary",
+    "duration_ms": 314623,
+    "track_spotify_url": "https://open.spotify.com/track/5HMmz01XM5IYaGP0KSsDvQ"
+  },
+  {
+    "played_at": "2027-01-02T15:40:55.149Z",
+    "track_id": "4zHap579Bjo01DMtsat8GH",
+    "track_name": "Year to Be Young 1994",
+    "artist_id": "4DSDa4HvAWqvb3dMHUOAfd",
+    "artist_name": "Stephen Wilson Jr.",
+    "artist_spotify_url": "https://open.spotify.com/artist/4DSDa4HvAWqvb3dMHUOAfd",
+    "album_name": "søn of dad (deluxe)",
+    "duration_ms": 200720,
+    "track_spotify_url": "https://open.spotify.com/track/4zHap579Bjo01DMtsat8GH"
+  },
+  {
     "played_at": "2027-01-01T21:58:57.358Z",
     "track_id": "3SnN5KOGyMOxqxTF1VAsyW",
     "track_name": "Circles",
@@ -240,6 +317,17 @@
     "album_name": "Snow in Montana",
     "duration_ms": 215996,
     "track_spotify_url": "https://open.spotify.com/track/2qNdBOuOlZaML9ZEktD6mi"
+  },
+  {
+    "played_at": "2027-01-01T15:45:10.688Z",
+    "track_id": "6b77gsnwtmE0mY1Xkv3Tyn",
+    "track_name": "Eatin' Big Time",
+    "artist_id": "13ZEDW6vyBF12HYcZRr4EV",
+    "artist_name": "Tyler Childers",
+    "artist_spotify_url": "https://open.spotify.com/artist/13ZEDW6vyBF12HYcZRr4EV",
+    "album_name": "Snipe Hunter",
+    "duration_ms": 285466,
+    "track_spotify_url": "https://open.spotify.com/track/6b77gsnwtmE0mY1Xkv3Tyn"
   },
   {
     "played_at": "2027-01-01T15:41:12.613Z",
